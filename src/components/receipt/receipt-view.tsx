@@ -95,7 +95,9 @@ export function ReceiptView({ donation, settings, className }: Props) {
           <div className="mt-3 space-y-2.5 text-sm sm:text-base">
             <FormLine label="திரு./திருமதி">
               <span className="font-semibold">{donorLine}</span>
-              <span className="ml-2 whitespace-nowrap font-sans text-xs text-stone-600 sm:text-sm">{donation.donor.mobile}</span>
+              {donation.donor.mobile ? (
+                <span className="ml-2 whitespace-nowrap font-sans text-xs text-stone-600 sm:text-sm">{donation.donor.mobile}</span>
+              ) : null}
             </FormLine>
             <FormLine label="அவர்களிடமிருந்து ரூபாய்" trailing="மட்டும்">
               <span className="font-semibold">{amountInWordsBare(amount)}</span>

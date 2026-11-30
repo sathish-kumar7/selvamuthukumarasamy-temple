@@ -16,6 +16,10 @@ const nextConfig: NextConfig = {
     "/api/receipts/[token]/pdf": ["./src/lib/pdf/fonts/**/*"],
   },
   poweredByHeader: false,
+  experimental: {
+    // CSV imports (up to 5,000 rows) are uploaded through a Server Action; the default limit is 1 MB.
+    serverActions: { bodySizeLimit: "5mb" },
+  },
   async headers() {
     return [
       {

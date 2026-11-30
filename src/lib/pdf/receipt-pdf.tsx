@@ -166,7 +166,7 @@ function ReceiptDocument({ donation, settings, logo }: { donation: DonationWithR
                 <View style={styles.fill}>
                   <Text style={styles.fillText}>
                     {donorLine}
-                    <Text style={styles.fillMuted}>{`   ${donation.donor.mobile}`}</Text>
+                    {donation.donor.mobile ? <Text style={styles.fillMuted}>{`   ${donation.donor.mobile}`}</Text> : null}
                   </Text>
                 </View>
               </View>

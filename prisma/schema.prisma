@@ -76,7 +76,7 @@ model User {
 model Donor {
   id        String   @id @default(cuid())
   name      String
-  mobile    String
+  mobile    String?
   email     String?
   address   String?
   createdAt DateTime @default(now())

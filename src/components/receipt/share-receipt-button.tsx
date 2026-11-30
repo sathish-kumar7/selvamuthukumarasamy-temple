@@ -10,7 +10,7 @@ interface Props {
   receiptNumber: string;
   amount: string;
   donationDate: string; // ISO
-  donorMobile: string;
+  donorMobile: string | null;
   token: string;
   templeName?: string;
   variant?: "icon" | "button";

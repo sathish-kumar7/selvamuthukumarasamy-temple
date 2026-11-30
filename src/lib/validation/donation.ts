@@ -1,12 +1,14 @@
 import { z } from "zod";
 import { PaymentMethod } from "@/generated/prisma/enums";
-import { amount, indianMobile, isoDate, optionalEmail, optionalTrimmed, pageSize, trimmedString } from "./common";
+import { amount, optionalIndianMobile, isoDate, optionalEmail, optionalTrimmed, pageSize, trimmedString } from "./common";
 
 export const paymentMethodValues = Object.values(PaymentMethod) as [PaymentMethod, ...PaymentMethod[]];
 
 export const donationSchema = z.object({
   donorName: trimmedString.min(2, "Donor name is required").max(120, "Name is too long"),
-  donorMobile: indianMobile,
+  donorMobile: optionalIndianMobile,
+  /** "another" = save and return to a fresh Add donation form instead of the receipt. */
+  intent: z.enum(["receipt", "another"]).optional().default("receipt"),
   donorEmail: optionalEmail,
   donorAddress: optionalTrimmed(500),
   amount,

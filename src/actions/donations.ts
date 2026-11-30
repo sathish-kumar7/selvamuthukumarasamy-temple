@@ -35,6 +35,7 @@ export async function createDonationAction(_prev: ActionState, formData: FormDat
   }
   revalidatePath("/dashboard");
   revalidatePath("/donations");
+  if (parsed.data.intent === "another") redirect(`/donations/new?saved=${donationId}`);
   redirect(`/donations/${donationId}?created=1`);
 }
 
