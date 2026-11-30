@@ -26,13 +26,16 @@ interface Actor {
 /**
  * Finds a donor with the same mobile and (case-insensitive) name, otherwise
  * creates one. Family members often share a phone, so mobile alone is not
- * treated as the identity.
+ * treated as the identity. Without a mobile there is nothing reliable to match
+ * on (namesakes are common), so a new donor is always created.
  */
 async function findOrCreateDonor(tx: Prisma.TransactionClient, input: DonationInput) {
-  const existing = await tx.donor.findFirst({
-    where: { mobile: input.donorMobile, name: { equals: input.donorName, mode: "insensitive" } },
-    orderBy: { createdAt: "asc" },
-  });
+  const existing = input.donorMobile
+    ? await tx.donor.findFirst({
+        where: { mobile: input.donorMobile, name: { equals: input.donorName, mode: "insensitive" } },
+        orderBy: { createdAt: "asc" },
+      })
+    : null;
   if (existing) {
     const needsUpdate =
       (input.donorEmail && input.donorEmail !== existing.email) ||
@@ -51,7 +54,7 @@ async function findOrCreateDonor(tx: Prisma.TransactionClient, input: DonationIn
   return tx.donor.create({
     data: {
       name: input.donorName,
-      mobile: input.donorMobile,
+      mobile: input.donorMobile ?? null,
       email: input.donorEmail ?? null,
       address: input.donorAddress ?? null,
     },
@@ -111,7 +114,7 @@ export async function createDonation(input: DonationInput, actor: Actor) {
           amount: input.amount,
           paymentMethod: input.paymentMethod,
           donorName: input.donorName,
-          donorMobile: input.donorMobile,
+          donorMobile: input.donorMobile ?? null,
         },
       },
       tx,
@@ -137,7 +140,7 @@ export async function updateDonation(donationId: string, input: DonationInput, a
     };
     const donorAfter = {
       donorName: input.donorName,
-      donorMobile: input.donorMobile,
+      donorMobile: input.donorMobile ?? null,
       donorEmail: input.donorEmail ?? null,
       donorAddress: input.donorAddress ?? null,
     };
@@ -149,7 +152,7 @@ export async function updateDonation(donationId: string, input: DonationInput, a
       if (otherDonations === 0) {
         await tx.donor.update({
           where: { id: existing.donorId },
-          data: { name: input.donorName, mobile: input.donorMobile, email: donorAfter.donorEmail, address: donorAfter.donorAddress },
+          data: { name: input.donorName, mobile: donorAfter.donorMobile, email: donorAfter.donorEmail, address: donorAfter.donorAddress },
         });
       } else {
         // Donor is shared with other receipts; attach this donation to a matching/new donor instead.

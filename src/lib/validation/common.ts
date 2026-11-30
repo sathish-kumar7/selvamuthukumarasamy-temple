@@ -52,6 +52,16 @@ export const indianMobile = z
   .refine((v) => /^(\+?91)?[6-9]\d{9}$/.test(v), "Enter a valid 10-digit Indian mobile number")
   .transform((v) => v.slice(-10));
 
+/** Same as indianMobile, but an empty value becomes null. */
+export const optionalIndianMobile = z
+  .string()
+  .trim()
+  .transform((v) => v.replace(/[\s-]/g, ""))
+  .refine((v) => v === "" || /^(\+?91)?[6-9]\d{9}$/.test(v), "Enter a valid 10-digit Indian mobile number")
+  .transform((v) => (v === "" ? null : v.slice(-10)))
+  .nullable()
+  .optional();
+
 export const optionalEmail = z
   .string()
   .trim()

@@ -67,7 +67,7 @@ function DonationCards({ donations, canEdit }: { donations: DonationWithRelation
                 </Link>
                 <p className="mt-0.5 truncate text-base font-medium text-stone-900">{d.donor.name}</p>
                 <p className="text-xs text-stone-500">
-                  {d.donor.mobile} · {formatDonationDate(d.donationDate)}
+                  {d.donor.mobile ? `${d.donor.mobile} · ` : ""}{formatDonationDate(d.donationDate)}
                   {d.manualReceiptNumber ? ` · Manual: ${d.manualReceiptNumber}` : ""}
                 </p>
               </div>
@@ -140,9 +140,9 @@ export function DonationsTable({ donations, canEdit, compact = false, emptyTitle
                 <Td className="whitespace-nowrap">{formatDonationDate(d.donationDate)}</Td>
                 <Td>
                   <span className="block max-w-[14rem] truncate font-medium">{d.donor.name}</span>
-                  <span className="block text-xs text-stone-500 2xl:hidden">{d.donor.mobile}</span>
+                  <span className="block text-xs text-stone-500 2xl:hidden">{d.donor.mobile ?? ""}</span>
                 </Td>
-                <Td className="hidden font-mono text-xs 2xl:table-cell">{d.donor.mobile}</Td>
+                <Td className="hidden font-mono text-xs 2xl:table-cell">{d.donor.mobile ?? "—"}</Td>
                 <Td className="hidden xl:table-cell">{d.category.name}</Td>
                 <Td>
                   <PaymentMethodBadge method={d.paymentMethod} />

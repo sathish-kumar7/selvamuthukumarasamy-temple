@@ -1,51 +1,49 @@
-import type { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 
 const SEQUENCE_PADDING = 6;
 
-/**
- * Allocates the next receipt number for the given year atomically.
- *
- * Uses a single INSERT ... ON CONFLICT DO UPDATE ... RETURNING statement, which
- * takes a row lock on the year's sequence row, so concurrent donation inserts
- * cannot receive the same number. Must be called inside the same transaction
- * that inserts the donation so the number is released on rollback.
- */
-export async function allocateReceiptNumber(
-  tx: Prisma.TransactionClient,
-  year: number,
-  prefix: string,
-): Promise<string> {
-  const rows = await tx.$queryRaw<{ lastNumber: number }[]>`
-    INSERT INTO "ReceiptSequence" ("year", "lastNumber", "updatedAt")
-    VALUES (${year}, 1, NOW())
-    ON CONFLICT ("year")
-    DO UPDATE SET "lastNumber" = "ReceiptSequence"."lastNumber" + 1, "updatedAt" = NOW()
-    RETURNING "lastNumber"
-  `;
-  const next = rows[0]?.lastNumber;
-  if (!next) throw new Error("Failed to allocate receipt number");
-  return formatReceiptNumber(prefix, year, next);
-}
+type SequenceTable = "ReceiptSequence" | "ExpenseSequence";
 
 /**
- * Allocates the next expense voucher number for the year, using the same
- * lock-free INSERT ... ON CONFLICT pattern against "ExpenseSequence".
+ * Reserves a consecutive block of `count` numbers for the year in one
+ * INSERT ... ON CONFLICT DO UPDATE ... RETURNING statement. The statement takes
+ * a row lock on the year's sequence row, so concurrent inserts cannot receive
+ * the same number. Must run inside the transaction that inserts the records so
+ * the numbers are released on rollback.
  */
-export async function allocateVoucherNumber(
-  tx: Prisma.TransactionClient,
-  year: number,
-  prefix: string,
-): Promise<string> {
+async function allocateBlock(tx: Prisma.TransactionClient, table: SequenceTable, year: number, prefix: string, count: number): Promise<string[]> {
+  if (!Number.isInteger(count) || count < 1) throw new Error("count must be a positive integer");
+  const t = Prisma.raw(`"${table}"`);
   const rows = await tx.$queryRaw<{ lastNumber: number }[]>`
-    INSERT INTO "ExpenseSequence" ("year", "lastNumber", "updatedAt")
-    VALUES (${year}, 1, NOW())
+    INSERT INTO ${t} ("year", "lastNumber", "updatedAt")
+    VALUES (${year}, ${count}, NOW())
     ON CONFLICT ("year")
-    DO UPDATE SET "lastNumber" = "ExpenseSequence"."lastNumber" + 1, "updatedAt" = NOW()
+    DO UPDATE SET "lastNumber" = ${t}."lastNumber" + ${count}, "updatedAt" = NOW()
     RETURNING "lastNumber"
   `;
-  const next = rows[0]?.lastNumber;
-  if (!next) throw new Error("Failed to allocate voucher number");
-  return formatReceiptNumber(prefix, year, next);
+  const last = Number(rows[0]?.lastNumber);
+  if (!last) throw new Error(`Failed to allocate number from ${table}`);
+  return Array.from({ length: count }, (_, i) => formatReceiptNumber(prefix, year, last - count + 1 + i));
+}
+
+/** Allocates the next donation receipt number for the year. */
+export async function allocateReceiptNumber(tx: Prisma.TransactionClient, year: number, prefix: string): Promise<string> {
+  return (await allocateBlock(tx, "ReceiptSequence", year, prefix, 1))[0];
+}
+
+/** Reserves `count` consecutive receipt numbers (CSV import). */
+export function allocateReceiptNumbers(tx: Prisma.TransactionClient, year: number, prefix: string, count: number): Promise<string[]> {
+  return allocateBlock(tx, "ReceiptSequence", year, prefix, count);
+}
+
+/** Allocates the next expense voucher number for the year. */
+export async function allocateVoucherNumber(tx: Prisma.TransactionClient, year: number, prefix: string): Promise<string> {
+  return (await allocateBlock(tx, "ExpenseSequence", year, prefix, 1))[0];
+}
+
+/** Reserves `count` consecutive voucher numbers (CSV import). */
+export function allocateVoucherNumbers(tx: Prisma.TransactionClient, year: number, prefix: string, count: number): Promise<string[]> {
+  return allocateBlock(tx, "ExpenseSequence", year, prefix, count);
 }
 
 export function formatReceiptNumber(prefix: string, year: number, sequence: number): string {

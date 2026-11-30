@@ -57,8 +57,8 @@ export function DonationForm({ action, categories, defaultValues, mode, cancelHr
           <Field label="Donor name" name="donorName" required error={errors.donorName}>
             <Input id="donorName" name="donorName" defaultValue={v("donorName")} autoComplete="off" autoFocus={mode === "create"} required maxLength={120} invalid={!!errors.donorName} />
           </Field>
-          <Field label="Mobile number" name="donorMobile" required error={errors.donorMobile} hint="10-digit Indian mobile number">
-            <Input id="donorMobile" name="donorMobile" type="tel" inputMode="numeric" defaultValue={v("donorMobile")} autoComplete="off" required maxLength={15} invalid={!!errors.donorMobile} placeholder="98765 43210" />
+          <Field label="Mobile number" name="donorMobile" error={errors.donorMobile} hint="Optional. 10-digit Indian mobile number">
+            <Input id="donorMobile" name="donorMobile" type="tel" inputMode="numeric" defaultValue={v("donorMobile")} autoComplete="off" maxLength={15} invalid={!!errors.donorMobile} placeholder="98765 43210" />
           </Field>
           <Field label="Email" name="donorEmail" error={errors.donorEmail}>
             <Input id="donorEmail" name="donorEmail" type="email" inputMode="email" defaultValue={v("donorEmail")} autoComplete="off" invalid={!!errors.donorEmail} />
@@ -150,9 +150,20 @@ export function DonationForm({ action, categories, defaultValues, mode, cancelHr
         <Link href={cancelHref} className={buttonClasses("outline", "lg")}>
           Cancel
         </Link>
-        <SubmitButton size="lg" pendingText={mode === "create" ? "Saving donation…" : "Saving changes…"}>
-          {mode === "create" ? "Save & generate receipt" : "Save changes"}
-        </SubmitButton>
+        {mode === "create" ? (
+          <>
+            <SubmitButton size="lg" variant="outline" name="intent" value="another" pendingText="Saving…">
+              Save
+            </SubmitButton>
+            <SubmitButton size="lg" name="intent" value="receipt" pendingText="Saving donation…">
+              Save &amp; generate receipt
+            </SubmitButton>
+          </>
+        ) : (
+          <SubmitButton size="lg" pendingText="Saving changes…">
+            Save changes
+          </SubmitButton>
+        )}
       </div>
     </form>
   );

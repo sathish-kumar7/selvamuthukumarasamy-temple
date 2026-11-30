@@ -202,7 +202,7 @@ function DonationRows({ items, summary }: { items: DonationWithRelations[]; summ
                 </Link>
                 <p className="mt-0.5 truncate font-medium text-stone-900">{d.donor.name}</p>
                 <p className="text-xs text-stone-500">
-                  {d.donor.mobile} · {formatDonationDate(d.donationDate)}
+                  {d.donor.mobile ? `${d.donor.mobile} · ` : ""}{formatDonationDate(d.donationDate)}
                   {d.manualReceiptNumber ? ` · Manual: ${d.manualReceiptNumber}` : ""}
                 </p>
               </div>
@@ -245,7 +245,7 @@ function DonationRows({ items, summary }: { items: DonationWithRelations[]; summ
               <Td className="hidden whitespace-nowrap font-mono text-sm text-stone-600 lg:table-cell">{d.manualReceiptNumber ?? "—"}</Td>
               <Td className="whitespace-nowrap">{formatDonationDate(d.donationDate)}</Td>
               <Td className="max-w-[14rem] truncate font-medium">{d.donor.name}</Td>
-              <Td className="hidden font-mono text-xs lg:table-cell">{d.donor.mobile}</Td>
+              <Td className="hidden font-mono text-xs lg:table-cell">{d.donor.mobile ?? "—"}</Td>
               <Td className="hidden lg:table-cell">{d.category.name}</Td>
               <Td>
                 <PaymentMethodBadge method={d.paymentMethod} />

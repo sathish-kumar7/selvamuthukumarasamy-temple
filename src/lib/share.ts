@@ -5,7 +5,7 @@ export interface ShareableReceipt {
   receiptNumber: string;
   amount: string;
   donationDate: Date;
-  donorMobile: string;
+  donorMobile: string | null;
   publicUrl: string;
   templeName: string;
 }
@@ -32,6 +32,7 @@ export function toWhatsAppNumber(mobile: string): string {
   return digits;
 }
 
-export function buildWhatsAppUrl(mobile: string, message: string): string {
-  return `https://wa.me/${toWhatsAppNumber(mobile)}?text=${encodeURIComponent(message)}`;
+/** Without a mobile, wa.me opens WhatsApp's contact picker with the message prefilled. */
+export function buildWhatsAppUrl(mobile: string | null, message: string): string {
+  return `https://wa.me/${mobile ? toWhatsAppNumber(mobile) : ""}?text=${encodeURIComponent(message)}`;
 }

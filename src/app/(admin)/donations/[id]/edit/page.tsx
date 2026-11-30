@@ -41,7 +41,7 @@ export default async function EditDonationPage(props: PageProps<"/donations/[id]
         cancelHref={`/donations/${donation.id}`}
         defaultValues={{
           donorName: donation.donor.name,
-          donorMobile: donation.donor.mobile,
+          donorMobile: donation.donor.mobile ?? "",
           donorEmail: donation.donor.email ?? "",
           donorAddress: donation.donor.address ?? "",
           amount: donation.amount.toString(),
